@@ -20,12 +20,13 @@ final class OverlayManager {
     func showOverlay() {
         guard let screen = findBuiltInNotchScreen() else { return }
 
-        let menuBarHeight = screen.frame.height - screen.visibleFrame.height - screen.visibleFrame.origin.y + screen.frame.origin.y
-        let overlayHeight = max(menuBarHeight, 32)
+        let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
+        let notchExtra = screen.safeAreaInsets.top
+        let overlayHeight = menuBarHeight + notchExtra
 
         let frame = NSRect(
             x: screen.frame.origin.x,
-            y: screen.frame.origin.y + screen.frame.height - overlayHeight,
+            y: screen.visibleFrame.maxY,
             width: screen.frame.width,
             height: overlayHeight
         )
@@ -40,9 +41,9 @@ final class OverlayManager {
         window.isOpaque = true
         window.hasShadow = false
         window.ignoresMouseEvents = true
-        window.level = NSWindow.Level(rawValue: 20)
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)))
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        window.orderFrontRegardless()
+        window.orderBack(nil)
 
         overlayWindow = window
     }
@@ -170,6 +171,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         updateChecker.checkForUpdates(silent: true)
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        overlayManager.hideOverlay()
     }
 
     private func setupStatusItem() {

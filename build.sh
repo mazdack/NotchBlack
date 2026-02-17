@@ -23,6 +23,8 @@ xcrun swiftc \
 cp Info.plist "$CONTENTS/Info.plist"
 
 echo "Signing..."
-codesign --force --sign - "$APP_BUNDLE"
+IDENTITY=$(security find-identity -v -p codesigning | grep -o '"[^"]*"' | head -1 | tr -d '"')
+IDENTITY="${IDENTITY:--}"
+codesign --force --sign "$IDENTITY" "$APP_BUNDLE"
 
 echo "Build complete: $APP_BUNDLE"
